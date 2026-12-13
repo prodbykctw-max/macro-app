@@ -694,16 +694,21 @@ body:has(#onboardOverlay[style*="display: flex"]) .app-nav{
 /* ── Bigger tap areas (invisible) ──
    Each control below keeps its exact size, spacing and paint. A transparent ::after
    extends only its tap target toward 44x44 CSS px. Every side is capped at the gap to the
-   next control, so two extended targets never overlap. Verified with elementFromPoint.
-   NOT included on purpose: text/number/range inputs and selects (cannot take ::after),
-   and the floating CHAT / KCTW buttons (an extension would steal taps from the content
-   scrolling under them). */
-#ai-tab-ask,#ai-tab-eat,#aiSendBtn,#cg-fatloss,#cg-hypertrophy,#cg-recomp,#curr-eur,#curr-gbp,#curr-usd,#emailCaptureBtn,#prefUnit-g,#prefUnit-lbs,#prefUnit-oz,#settingsNotifBtn,#sidesConfirmBtn,#tourNextBtn,#unit-kg,a[href*="instagram.com"],a[href^="/cdn-cgi/l/e"],a[onclick*="gumroad_sale"],button.btn.btn-ghost,button.btn.btn-primary,button.btn.btn-success,button.day-num-btn,button.ff-action-btn.ff-all,button.ff-action-btn.ff-reset,button.ff-filter,button.preset-btn,button.proto-tab,button.regen-btn,button.sl-btn,button.swap-btn,button.tab-btn,button.tag,button.unit-btn,button[onclick^="addRoutineRow("],button[onclick^="adjustGroceryQty("],button[onclick^="adjustWater("],button[onclick^="calcSleep("],button[onclick^="closeAllPanels("],button[onclick^="closeEmailModal("],button[onclick^="closeGroceryList("],button[onclick^="closeMusicPage("],button[onclick^="closePage("],button[onclick^="closeSettings("],button[onclick^="closeSidesPicker("],button[onclick^="copyGroceryList("],button[onclick^="copyGumroadLink("],button[onclick^="exportCalendar("],button[onclick^="exportFullBackup("],button[onclick^="ffCostAll("],button[onclick^="ffCostReset("],button[onclick^="ffCostToggle("],button[onclick^="fiberClearAll("],button[onclick^="fiberSelectAll("],button[onclick^="generatePrompt("],button[onclick^="if("],button[onclick^="importFullBackup("],button[onclick^="logDayComplete("],button[onclick^="logWeightEntry("],button[onclick^="openBarcodeStub("],button[onclick^="openPage("],button[onclick^="openPhotoStub("],button[onclick^="openSettings("],button[onclick^="openSidesPicker("],button[onclick^="quickAsk("],button[onclick^="removeRoutineRow("],button[onclick^="resetRoutineToDefault("],button[onclick^="resetWeekToDefault("],button[onclick^="restartTour("],button[onclick^="runCarbCalc("],button[onclick^="setMood("],button[onclick^="shareGroceryList("],button[onclick^="sharePlan("],button[onclick^="skipTour("],button[onclick^="startBreath("],button[onclick^="submitEmail("],button[onclick^="suppClearAll("],button[onclick^="suppSelectAll("],button[onclick^="toggleGroceryCheck("],button[onclick^="toggleWin("],button[onclick^="useAiTemplate("],div.cut-header,div.toggle-row{position:relative}
+   next control, so two extended targets never overlap. Verified with elementFromPoint and
+   whole-screen pixel diffs against main.
+   NOT included on purpose: text/number/range inputs and selects (cannot take ::after);
+   the floating CHAT / KCTW buttons (an extension would steal taps from the content under
+   them); the chat send button and the two chat mode tabs (any extension there shifted
+   antialiasing by 1-2 levels in the chat drawer). Filter pills and tags extend vertically
+   only (a sideways extension shifted antialiasing on the Recipes panel). */
+#cg-fatloss,#cg-hypertrophy,#cg-recomp,#curr-eur,#curr-gbp,#curr-usd,#emailCaptureBtn,#prefUnit-g,#prefUnit-lbs,#prefUnit-oz,#settingsNotifBtn,#sidesConfirmBtn,#tourNextBtn,#unit-kg,a[href*="instagram.com"],a[href^="/cdn-cgi/l/e"],a[onclick*="gumroad_sale"],button.btn.btn-ghost,button.btn.btn-primary,button.btn.btn-success,button.day-num-btn,button.ff-action-btn.ff-all,button.ff-action-btn.ff-reset,button.ff-filter,button.preset-btn,button.proto-tab,button.regen-btn,button.sl-btn,button.swap-btn,button.tab-btn,button.tag,button.unit-btn,button[onclick^="addRoutineRow("],button[onclick^="adjustGroceryQty("],button[onclick^="adjustWater("],button[onclick^="calcSleep("],button[onclick^="closeAllPanels("],button[onclick^="closeEmailModal("],button[onclick^="closeGroceryList("],button[onclick^="closeMusicPage("],button[onclick^="closePage("],button[onclick^="closeSettings("],button[onclick^="closeSidesPicker("],button[onclick^="copyGroceryList("],button[onclick^="copyGumroadLink("],button[onclick^="exportCalendar("],button[onclick^="exportFullBackup("],button[onclick^="ffCostAll("],button[onclick^="ffCostReset("],button[onclick^="ffCostToggle("],button[onclick^="fiberClearAll("],button[onclick^="fiberSelectAll("],button[onclick^="generatePrompt("],button[onclick^="if("],button[onclick^="importFullBackup("],button[onclick^="logDayComplete("],button[onclick^="logWeightEntry("],button[onclick^="openBarcodeStub("],button[onclick^="openPage("],button[onclick^="openPhotoStub("],button[onclick^="openSettings("],button[onclick^="openSidesPicker("],button[onclick^="quickAsk("],button[onclick^="removeRoutineRow("],button[onclick^="resetRoutineToDefault("],button[onclick^="resetWeekToDefault("],button[onclick^="restartTour("],button[onclick^="runCarbCalc("],button[onclick^="setMood("],button[onclick^="shareGroceryList("],button[onclick^="sharePlan("],button[onclick^="skipTour("],button[onclick^="startBreath("],button[onclick^="submitEmail("],button[onclick^="suppClearAll("],button[onclick^="suppSelectAll("],button[onclick^="toggleGroceryCheck("],button[onclick^="toggleWin("],button[onclick^="useAiTemplate("],div.cut-header,div.toggle-row{position:relative}
 button[onclick^="openSettings("]::after{content:"";position:absolute;inset:-6px -6px -6px -6px}
 button.unit-btn::after{content:"";position:absolute;inset:0 -9px 0 -9px}
 button.preset-btn::after,
 button[onclick^="logWeightEntry("]::after,
+button.tag::after,
 button.proto-tab::after,
+button.ff-filter::after,
 button[onclick^="generatePrompt("]::after,
 button[onclick^="quickAsk("]::after,
 button[onclick^="useAiTemplate("]::after{content:"";position:absolute;inset:-2px 0 -2px 0}
@@ -728,12 +733,8 @@ button[onclick^="if("]::after,
 button[onclick^="copyGroceryList("]::after,
 button[onclick^="shareGroceryList("]::after{content:"";position:absolute;inset:-4px 0 -4px 0}
 button.tab-btn::after,
-button[onclick^="setMood("]::after,
-#ai-tab-ask::after,
-#ai-tab-eat::after{content:"";position:absolute;inset:-9px 0 -9px 0}
+button[onclick^="setMood("]::after{content:"";position:absolute;inset:-9px 0 -9px 0}
 button.btn.btn-primary::after{content:"";position:absolute;inset:-3px 0 -2px 0}
-button.tag::after,
-button.ff-filter::after{content:"";position:absolute;inset:-2px -2px -2px -2px}
 button.btn.btn-ghost::after,
 button[onclick^="openSidesPicker("]::after{content:"";position:absolute;inset:-4px 0 0 0}
 button[onclick^="openBarcodeStub("]::after,
@@ -782,7 +783,6 @@ button[onclick^="toggleGroceryCheck("]::after,
 button[onclick^="closePage("]::after{content:"";position:absolute;inset:-11px -11px -11px -11px}
 button[onclick^="adjustGroceryQty("]::after{content:"";position:absolute;inset:-9px -9px -9px -9px}
 button[onclick^="closeMusicPage("]::after{content:"";position:absolute;inset:-12px -14px -12px -14px}
-#aiSendBtn::after{content:"";position:absolute;inset:-6px -5px -4px -5px}
 button.swap-close::after{content:"";position:absolute;inset:-13px -15px -13px -15px}
 button[onclick^="skipTour("]::after{content:"";position:absolute;inset:-12px 0 -12px 0}
 </style>
