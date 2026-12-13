@@ -690,6 +690,101 @@ body:has(#onboardOverlay[style*="display: flex"]) .app-nav{
 /* Variable reward shimmer */
 @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
 .reward-shimmer{background:linear-gradient(90deg,var(--accent) 25%,#fff 50%,var(--accent) 75%);background-size:200% 100%;animation:shimmer .6s linear;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ── Bigger tap areas (invisible) ──
+   Each control below keeps its exact size, spacing and paint. A transparent ::after
+   extends only its tap target toward 44x44 CSS px. Every side is capped at the gap to the
+   next control, so two extended targets never overlap. Verified with elementFromPoint.
+   NOT included on purpose: text/number/range inputs and selects (cannot take ::after),
+   and the floating CHAT / KCTW buttons (an extension would steal taps from the content
+   scrolling under them). */
+#ai-tab-ask,#ai-tab-eat,#aiSendBtn,#cg-fatloss,#cg-hypertrophy,#cg-recomp,#curr-eur,#curr-gbp,#curr-usd,#emailCaptureBtn,#prefUnit-g,#prefUnit-lbs,#prefUnit-oz,#settingsNotifBtn,#sidesConfirmBtn,#tourNextBtn,#unit-kg,a[href*="instagram.com"],a[href^="/cdn-cgi/l/e"],a[onclick*="gumroad_sale"],button.btn.btn-ghost,button.btn.btn-primary,button.btn.btn-success,button.day-num-btn,button.ff-action-btn.ff-all,button.ff-action-btn.ff-reset,button.ff-filter,button.preset-btn,button.proto-tab,button.regen-btn,button.sl-btn,button.swap-btn,button.tab-btn,button.tag,button.unit-btn,button[onclick^="addRoutineRow("],button[onclick^="adjustGroceryQty("],button[onclick^="adjustWater("],button[onclick^="calcSleep("],button[onclick^="closeAllPanels("],button[onclick^="closeEmailModal("],button[onclick^="closeGroceryList("],button[onclick^="closeMusicPage("],button[onclick^="closePage("],button[onclick^="closeSettings("],button[onclick^="closeSidesPicker("],button[onclick^="copyGroceryList("],button[onclick^="copyGumroadLink("],button[onclick^="exportCalendar("],button[onclick^="exportFullBackup("],button[onclick^="ffCostAll("],button[onclick^="ffCostReset("],button[onclick^="ffCostToggle("],button[onclick^="fiberClearAll("],button[onclick^="fiberSelectAll("],button[onclick^="generatePrompt("],button[onclick^="if("],button[onclick^="importFullBackup("],button[onclick^="logDayComplete("],button[onclick^="logWeightEntry("],button[onclick^="openBarcodeStub("],button[onclick^="openPage("],button[onclick^="openPhotoStub("],button[onclick^="openSettings("],button[onclick^="openSidesPicker("],button[onclick^="quickAsk("],button[onclick^="removeRoutineRow("],button[onclick^="resetRoutineToDefault("],button[onclick^="resetWeekToDefault("],button[onclick^="restartTour("],button[onclick^="runCarbCalc("],button[onclick^="setMood("],button[onclick^="shareGroceryList("],button[onclick^="sharePlan("],button[onclick^="skipTour("],button[onclick^="startBreath("],button[onclick^="submitEmail("],button[onclick^="suppClearAll("],button[onclick^="suppSelectAll("],button[onclick^="toggleGroceryCheck("],button[onclick^="toggleWin("],button[onclick^="useAiTemplate("],div.cut-header,div.toggle-row{position:relative}
+button[onclick^="openSettings("]::after{content:"";position:absolute;inset:-6px -6px -6px -6px}
+button.unit-btn::after{content:"";position:absolute;inset:0 -9px 0 -9px}
+button.preset-btn::after,
+button[onclick^="logWeightEntry("]::after,
+button.proto-tab::after,
+button[onclick^="generatePrompt("]::after,
+button[onclick^="quickAsk("]::after,
+button[onclick^="useAiTemplate("]::after{content:"";position:absolute;inset:-2px 0 -2px 0}
+#cg-hypertrophy::after,
+#cg-recomp::after,
+#cg-fatloss::after,
+button.ff-action-btn.ff-all::after,
+button[onclick^="logDayComplete("]::after,
+button[onclick^="closeAllPanels("]::after,
+#settingsLiteTrack::after{content:"";position:absolute;inset:-10px 0 -10px 0}
+button[onclick^="runCarbCalc("]::after,
+button.regen-btn::after,
+button.sl-btn::after,
+#tourNextBtn::after{content:"";position:absolute;inset:-8px 0 -8px 0}
+div.toggle-row::after,
+div.cut-header::after,
+button[onclick^="importFullBackup("]::after,
+#emailCaptureBtn::after,
+#settingsNotifBtn::after,
+button[onclick^="restartTour("]::after,
+button[onclick^="if("]::after,
+button[onclick^="copyGroceryList("]::after,
+button[onclick^="shareGroceryList("]::after{content:"";position:absolute;inset:-4px 0 -4px 0}
+button.tab-btn::after,
+button[onclick^="setMood("]::after,
+#ai-tab-ask::after,
+#ai-tab-eat::after{content:"";position:absolute;inset:-9px 0 -9px 0}
+button.btn.btn-primary::after{content:"";position:absolute;inset:-3px 0 -2px 0}
+button.tag::after,
+button.ff-filter::after{content:"";position:absolute;inset:-2px -2px -2px -2px}
+button.btn.btn-ghost::after,
+button[onclick^="openSidesPicker("]::after{content:"";position:absolute;inset:-4px 0 0 0}
+button[onclick^="openBarcodeStub("]::after,
+button[onclick^="openPhotoStub("]::after{content:"";position:absolute;inset:-10px 0 -9px 0}
+button.swap-btn::after{content:"";position:absolute;inset:-6px 0 -2px 0}
+button[onclick^="ffCostReset("]::after{content:"";position:absolute;inset:-11px 0 -5px 0}
+button[onclick^="ffCostAll("]::after,
+button[onclick^="suppClearAll("]::after,
+button[onclick^="suppSelectAll("]::after{content:"";position:absolute;inset:-11px 0 -11px 0}
+button[onclick^="ffCostToggle("]::after,
+button.btn.btn-success::after,
+button[onclick^="copyGumroadLink("]::after,
+a[href^="/cdn-cgi/l/e"]::after,
+button[onclick^="closeSidesPicker("]::after,
+#sidesConfirmBtn::after{content:"";position:absolute;inset:-3px 0 -3px 0}
+button[onclick^="removeRoutineRow("]::after{content:"";position:absolute;inset:-10px -12px -7px -12px}
+button[onclick^="addRoutineRow("]::after{content:"";position:absolute;inset:-6px 0 -3px 0}
+button[onclick^="resetRoutineToDefault("]::after{content:"";position:absolute;inset:-2px 0 -12px 0}
+button.day-num-btn::after{content:"";position:absolute;inset:-9px -2px -9px -2px}
+button[onclick^="resetWeekToDefault("]::after{content:"";position:absolute;inset:-11px 0 -12px 0}
+a[onclick^="trackAffClick("]::after{content:"";position:absolute;inset:-11px 0 0 0}
+button.ff-action-btn.ff-reset::after{content:"";position:absolute;inset:-10px 0 -5px 0}
+button[onclick^="fiberClearAll("]::after,
+button[onclick^="fiberSelectAll("]::after{content:"";position:absolute;inset:-11px 0 -6px 0}
+button[onclick^="calcSleep("]::after,
+button[onclick^="sharePlan("]::after,
+#prefUnit-lbs::after,
+#unit-kg::after,
+#prefUnit-oz::after,
+#prefUnit-g::after{content:"";position:absolute;inset:-5px 0 -5px 0}
+button[onclick^="adjustWater("]::after{content:"";position:absolute;inset:-8px -2px -8px -2px}
+button[onclick^="startBreath("]::after,
+button[onclick^="toggleWin("]::after,
+button[onclick^="submitEmail("]::after{content:"";position:absolute;inset:-1px 0 -1px 0}
+button[onclick^="exportCalendar("]::after,
+#curr-usd::after,
+#curr-eur::after,
+#curr-gbp::after{content:"";position:absolute;inset:-6px 0 -6px 0}
+button[onclick^="exportFullBackup("]::after{content:"";position:absolute;inset:-5px 0 -4px 0}
+button[onclick^="openPage("]::after{content:"";position:absolute;inset:-4px 0 -7px 0}
+a[href*="instagram.com"]::after{content:"";position:absolute;inset:-11px 0 -16px 0}
+button[onclick^="closeSettings("]::after{content:"";position:absolute;inset:-6px -10px -6px -10px}
+button[onclick^="closeEmailModal("]::after{content:"";position:absolute;inset:-5px 0 -11px 0}
+button[onclick^="closeGroceryList("]::after{content:"";position:absolute;inset:-10px -14px -5px -14px}
+button[onclick^="toggleGroceryCheck("]::after,
+button[onclick^="closePage("]::after{content:"";position:absolute;inset:-11px -11px -11px -11px}
+button[onclick^="adjustGroceryQty("]::after{content:"";position:absolute;inset:-9px -9px -9px -9px}
+button[onclick^="closeMusicPage("]::after{content:"";position:absolute;inset:-12px -14px -12px -14px}
+#aiSendBtn::after{content:"";position:absolute;inset:-6px -5px -4px -5px}
+button.swap-close::after{content:"";position:absolute;inset:-13px -15px -13px -15px}
+button[onclick^="skipTour("]::after{content:"";position:absolute;inset:-12px 0 -12px 0}
 </style>
 </head>
 <body>
