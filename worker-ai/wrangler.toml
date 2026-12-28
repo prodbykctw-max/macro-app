@@ -1,0 +1,24 @@
+name = "macro-ai"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://prodbykctw-max.github.io,https://macroappbykctw.netlify.app"
+# Most this Worker may spend on the Claude API in one calendar month (UTC), in US dollars.
+MONTHLY_CAP_USD = "2.50"
+
+# Counts the month's spend in one place, so the cap holds when many people ask at once.
+[[durable_objects.bindings]]
+name = "BUDGET"
+class_name = "Budget"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Budget"]
+
+# ANTHROPIC_API_KEY is a secret, not a var. Set it with: npx wrangler secret put ANTHROPIC_API_KEY
+
+[[ratelimits]]
+name = "AI_LIMIT"
+namespace_id = "2005"
+simple = { limit = 8, period = 60 }
