@@ -11,7 +11,7 @@
 ## What is MACRO?
 
 MACRO is a men's health command center that ships as **one HTML file** (`index.html`). There are
-no accounts, no subscriptions and no backend. Your data stays in your browser. The only features
+no accounts and no subscriptions. Your data stays in your browser. The only features
 that call out to the network are the AI features and the Google Fonts.
 
 ### Built In:
@@ -66,7 +66,7 @@ That's it. No npm install, no build step, no backend.
 | Language | Vanilla JavaScript (no frameworks) |
 | Storage | localStorage + IndexedDB (`macroDB`) |
 | Fonts | Google Fonts (Bebas Neue + Oswald + Inter) |
-| AI | Anthropic Messages API, model `claude-sonnet-4-20250514` |
+| AI | Claude (`claude-haiku-5-5`) through a Cloudflare Worker in `worker-ai/` |
 
 ### Why Single-File?
 
@@ -111,14 +111,13 @@ The app always opens on Panel 1.
 
 ## AI features
 
-- **AI chat** sends your messages to `https://api.anthropic.com/v1/messages`. Each message
-  includes your protein target, diet, store, budget and meat exclusions as context.
-- **Generate My Plan** sends what you feel like eating to the same endpoint.
+- **AI chat** answers food, supplement and training questions, using your protein target, diet, store,
+  budget and meat exclusions as context.
+- **Generate My Plan** turns what you feel like eating into a full-day plan.
 
-Both requests go straight from the browser with no API key, and there is no proxy in this repo.
-A request without a key gets `401 authentication_error` ("x-api-key header is required"). So on
-an ordinary static host like GitHub Pages or Netlify, the AI features show an error message.
-Everything else works without them.
+Both go to the `macro-ai` Cloudflare Worker in [`worker-ai/`](worker-ai/), which holds the API key,
+writes the instructions, limits how often one person can ask, and stops at a monthly spending cap.
+The app asks permission before the first message leaves the device.
 
 ---
 
@@ -129,7 +128,7 @@ analytics, no telemetry and no tracking pixels.
 
 What can leave your device:
 
-- The AI features, which send their messages to the Anthropic API (see above).
+- The AI features, which send their messages to Anthropic through the `macro-ai` Worker (see above).
 - Fonts, which load from Google Fonts.
 - Links you click: supplement "Buy" links are Amazon affiliate links.
 
@@ -186,7 +185,7 @@ There is no build step and no deploy config in the repo (no workflow, no `netlif
   returns 404.
 - The Amazon affiliate short links (`amzn.to/3…`) redirect to the amazon.com home page, not to
   products.
-- The AI features need a proxy or key that this repo doesn't include.
+- The AI features need the `worker-ai/` Worker deployed with its API key. Until then they say they're not available.
 - There is no service worker, so the hosted app isn't cached for offline use.
 
 ---

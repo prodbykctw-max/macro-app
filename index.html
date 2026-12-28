@@ -2301,6 +2301,8 @@ body:has(#onboardOverlay[style*="display: flex"]) .app-nav{
 <script>
 // Email sign-up list (Cloudflare Worker "macro-signups", see worker/)
 const SIGNUP_URL = 'https://macro-signups.prodbykctw.workers.dev';
+// AI chat and custom plans (Cloudflare Worker "macro-ai", see worker-ai/)
+const AI_URL = 'https://macro-ai.prodbykctw.workers.dev';
 
 // ═══════════════════════════════════
 // NAVIGATION
@@ -4359,9 +4361,50 @@ function quickAsk(q){
   sendAiMessage();
 }
 
+const AI_ERRORS = {
+  budget_reached: 'MACRO AI has reached its limit for this month. It comes back on the 1st.',
+  too_many_requests: 'That was a lot of questions at once. Wait a minute and try again.',
+  too_large: 'That message is too long. Try a shorter one.',
+  not_ready: 'MACRO AI is not available right now. Everything else in the app still works.'
+};
+
+// Asked once, before the first message leaves the device.
+function aiAllowed(){
+  try { if(localStorage.getItem('macroAiOk')==='1') return true; } catch(e){}
+  const ok = confirm('MACRO AI sends your messages, plus your protein target, diet, store, budget and meat exclusions, to Anthropic (the makers of Claude) to get an answer. It gives general information, not medical advice. OK to send?');
+  if(ok){ try { localStorage.setItem('macroAiOk','1'); } catch(e){} }
+  return ok;
+}
+
+// Returns {reply} or {error} with a sentence to show.
+async function askMacroAi(mode, messages){
+  try {
+    const resp = await fetch(AI_URL + '/ask', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        mode, messages,
+        context:{
+          protein: state.proteinTarget,
+          diet: state.diet,
+          store: STORE_NAMES[state.store],
+          budget: state.budgetEnabled ? state.budget : null,
+          exclusions: [...state.meatExclusions]
+        }
+      })
+    });
+    const data = await resp.json().catch(()=>({}));
+    if(resp.ok && data.reply) return {reply:data.reply};
+    return {error: AI_ERRORS[data.error] || 'MACRO AI could not answer that. Try again in a minute.'};
+  } catch(e){
+    return {error: navigator.onLine===false ? 'You are offline. Connect to the internet and try again.' : AI_ERRORS.not_ready};
+  }
+}
+
 async function sendAiMessage(){
   const inp = document.getElementById('aiInput');
   const q = inp.value.trim(); if(!q) return;
+  if(aiMessages.some(m=>m.content===AI_TYPING) || !aiAllowed()) return;
   inp.value = '';
 
   aiMessages.push({role:'user', content:q});
@@ -4371,40 +4414,18 @@ async function sendAiMessage(){
   aiMessages.push({role:'assistant', content:AI_TYPING});
   renderAiMessages();
 
-  const systemPrompt = `You are MACRO AI, a nutrition and health assistant built into the MACRO protein meal planner app. The user's current context:
-- Protein target: ${state.proteinTarget}g/day
-- Diet: ${state.diet}
-- Store: ${STORE_NAMES[state.store]}
-- Budget: ${state.budgetEnabled ? '$'+state.budget.toFixed(2)+'/day' : 'no limit'}
-- Meat exclusions: ${state.meatExclusions.size>0?[...state.meatExclusions].join(', '):'none'}
-
-You give clear, practical, evidence-based nutrition advice. Be direct and specific. Keep responses concise (2-4 sentences max for simple questions, up to a short paragraph for complex ones). Always note when something requires a doctor. Do not provide medical diagnoses.`;
-
-  try {
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:1000,
-        system: systemPrompt,
-        messages: aiMessages.slice(0,-1).filter(m=>m.role!=='assistant'||!m.content.includes('Thinking')).map(m=>({role:m.role,content:m.content}))
-      })
-    });
-    const data = await resp.json();
-    const reply = data.content?.[0]?.text || 'Sorry, I had trouble with that. Try again.';
-    aiMessages[aiMessages.length-1] = {role:'assistant', content:reply};
-  } catch(e){
-    aiMessages[aiMessages.length-1] = {role:'assistant', content:'Connection error. Check your internet and try again.'};
-  }
+  const history = aiMessages.filter(m=>m.content!==AI_TYPING && !m.error).slice(-12).map(m=>({role:m.role,content:m.content}));
+  const res = await askMacroAi('chat', history);
+  aiMessages[aiMessages.length-1] = res.reply ? {role:'assistant', content:res.reply} : {role:'assistant', content:res.error, error:true};
   renderAiMessages();
   saveAiHistory();
-  earnBadge && earnBadge('ai_asked');
+  if(res.reply) earnBadge && earnBadge('ai_asked');
 }
 
 async function generateCustomPlan(){
   const input = document.getElementById('eatInput').value.trim();
   if(!input){ alert('Tell me what you feel like eating first!'); return; }
+  if(!aiAllowed()) return;
 
   const btn = document.getElementById('eatGenBtn');
   btn.textContent = '✦ Generating...';
@@ -4415,30 +4436,9 @@ async function generateCustomPlan(){
   resultEl.style.display = 'block';
   resultEl.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">Building your custom plan...</div>`;
 
-  const systemPrompt = `You are MACRO AI. Generate a custom daily meal plan based on what the user wants to eat today.
-
-User profile:
-- Protein target: ${state.proteinTarget}g/day
-- Diet: ${state.diet}
-- Budget: ${state.budgetEnabled ? '$'+state.budget.toFixed(2)+'/day' : 'no limit'}
-- Meat exclusions: ${state.meatExclusions.size>0?[...state.meatExclusions].join(', '):'none'}
-- Store: ${STORE_NAMES[state.store]}
-
-Create a practical full-day meal plan based on their request. Format your response as clean readable text with meal names, what's in them, estimated protein, and a brief note. Be practical and specific. Include breakfast, lunch, dinner, and any snacks mentioned. Keep it under 300 words. End with total estimated protein for the day.`;
-
-  try {
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:1000,
-        system: systemPrompt,
-        messages:[{role:'user', content:input}]
-      })
-    });
-    const data = await resp.json();
-    const plan = data.content?.[0]?.text || 'Could not generate plan. Try again.';
+  const res = await askMacroAi('plan', [{role:'user', content:input}]);
+  if(res.reply){
+    const plan = res.reply;
     // Format nicely
     resultEl.innerHTML = `
       <div style="background:var(--bg3);border:1px solid rgba(200,255,0,.2);border-radius:var(--r2);padding:14px;margin-bottom:10px">
@@ -4446,8 +4446,8 @@ Create a practical full-day meal plan based on their request. Format your respon
         <div style="font-size:12px;color:var(--text);line-height:1.7;white-space:pre-line">${escapeHtml(plan)}</div>
       </div>
       <button onclick="document.getElementById('eatResult').style.display='none';document.getElementById('eatInput').value=''" style="width:100%;background:transparent;border:1px solid var(--border);border-radius:var(--r);color:var(--muted);font-size:12px;padding:8px;cursor:pointer;font-family:'KCTW Hand','Inter',sans-serif">Start Over</button>`;
-  } catch(e){
-    resultEl.innerHTML = `<div style="text-align:center;padding:14px;color:var(--accent2);font-size:12px">Connection error. Try again.</div>`;
+  } else {
+    resultEl.innerHTML = `<div style="text-align:center;padding:14px;color:var(--accent2);font-size:12px">${escapeHtml(res.error)}</div>`;
   }
 
   btn.textContent = '✦ Generate My Plan';
@@ -5322,8 +5322,8 @@ ADVANCED GROCERY LIST MODAL
 ═══════════════════════════════════
 CLAUDE AI INTEGRATION
 ═══════════════════════════════════
-Model: claude-sonnet-4-20250514
-Endpoint: https://api.anthropic.com/v1/messages (proxy handles auth — no API key in frontend)
+Model: claude-haiku-5-5
+Endpoint: Cloudflare Worker macro-ai, which calls https://api.anthropic.com/v1/messages (the Worker handles auth — no API key in frontend)
 Two modes (tabbed):
 - Ask Anything: live chat, conversation history persists in localStorage (last 20 messages), system prompt includes user's protein target, store, diet, XP level, streak
 - What to Eat: natural language → generates complete meal plan
@@ -6617,7 +6617,7 @@ const PAGE_CONTENT = {
         {icon:'', title:'Local Storage Only', body:'All your data — meal plans, weight logs, supplement selections, progress, XP, badges, streaks — is stored exclusively in your browser\'s localStorage and IndexedDB. It lives on your device and nowhere else.'},
         {icon:'', title:'No Ads. Ever.', body:'MACRO contains no advertising, no ad networks, no tracking pixels, no retargeting infrastructure. Supplement "Buy" links are Amazon affiliate links that earn a small commission at no cost to you — this is disclosed in the supplement section.'},
         {icon:'', title:'Email (Optional)', body:'If you choose to enter your email for the free PDF, that address is sent to and stored by the MACRO sign-up list, along with the date and the page you signed up from. Nothing else about you is sent with it. A copy is also kept on your device, and you can clear that copy anytime via Settings → Reset All Data.'},
-        {icon:'', title:'AI Chat', body:'The AI chat feature sends your messages to Anthropic\'s Claude API via a proxy. Messages include your protein target, store, and diet type for context. Anthropic\'s privacy policy governs that data. No personally identifiable information is included unless you type it yourself.'},
+        {icon:'', title:'AI Chat', body:'The AI chat and custom meal plans send what you type, plus your protein target, diet, store, budget and meat exclusions, through our server to Anthropic, the makers of Claude. The app asks before the first message. Our server does not store your messages. Your IP address is used only to limit how fast requests come in. Anthropic\'s privacy policy covers what it receives. Your chat history is kept on your device. MACRO AI gives general information, not medical advice.'},
         {icon:'', title:'No Cookies', body:'MACRO uses no cookies, no session tokens, no fingerprinting, and no cross-site tracking of any kind. It is a self-contained HTML file.'},
         {icon:'', title:'Children\'s Privacy', body:'MACRO is designed for adults 18 and over. We do not knowingly collect information from anyone under 18.'},
         {icon:'', title:'Contact', body:'Questions about privacy? Reach out on Instagram: <a href="https://instagram.com/prodbykctw" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600">@prodbykctw</a>'},
